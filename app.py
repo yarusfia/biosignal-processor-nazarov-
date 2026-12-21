@@ -71,7 +71,26 @@ def log_result(filename: str, fs: float, n_samples: int, result: dict) -> None:
     print("=" * 64)
 
 
-@app.post("/analyze", summary="Обработать загруженный файл с сигналом")
+RESPONSE_EXAMPLE = {
+    "status": "success",
+    "fs": 360.0,
+    "raw_signal": [0.145, 0.145, 0.145],
+    "filtered_signal": [0.0, 0.0012, 0.0031],
+    "detected_events": [77, 370, 662],
+    "calculated_features": {
+        "total_beats": 74,
+        "mean_hr_bpm": 73.87,
+        "rr_mean_ms": 812.25,
+        "rr_std_ms": 37.63,
+        "mean_peak_amplitude": -0.958483,
+        "peak_amplitude_dispersion": 0.00578727,
+        "peak_amplitude_std": 0.076074,
+        "peak_amplitude_cv_percent": 7.937,
+    },
+}
+
+
+@app.post("/analyze", summary="Обработать загруженный файл с сигналом", responses={200: {"description": "Успешная обработка", "content": {"application/json": {"example": RESPONSE_EXAMPLE}}}})
 async def analyze_signal(
     file: UploadFile = File(..., description="Файл .txt или .csv с отсчётами сигнала (одно число в строке)"),
     fs: float = Query(FS_DEFAULT, gt=0, description="Частота дискретизации сигнала в Гц (не ниже 100)"),
@@ -95,8 +114,11 @@ async def analyze_signal(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=f"Ошибка при парсинге файла: {exc}") from exc
 
-    # Конвейер обработки биосигнала
-    analysis_result = process_biosignal(raw_signal, fs=fs)
+    # Конвейер обработки биосигнала (ошибки вычислений, например слишком короткий сигнал, — тоже 400)
+    try:
+        analysis_result = process_biosignal(raw_signal, fs=fs)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"Ошибка при обработке сигнала: {exc}") from exc
     log_result(file.filename, fs, len(raw_signal), analysis_result)
     return {"status": "success", "fs": fs, **analysis_result}
 
