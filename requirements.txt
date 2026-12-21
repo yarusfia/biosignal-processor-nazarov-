@@ -1,0 +1,9 @@
+# Зависимости проекта biosignal-processor-nazarov- (вариант 9).
+# Версии зафиксированы командой pip freeze; Python 3.10+
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.32   # требуется для UploadFile в FastAPI
+numpy==2.2.6
+scipy==1.15.3
+requests==2.34.2           # test_data/test_client.py
+matplotlib==3.10.9         # test_data/test_client.py
