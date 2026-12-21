@@ -1,0 +1,22 @@
+# Виртуальное окружение
+venv/
+.venv/
+
+# Кэш Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Логи
+*.log
+
+# Служебные файлы ОС
+.DS_Store
+
+# Сгенерированные клиентом графики
+plot_*.png
+
+# Исходные файлы базы MIT-BIH и промежуточные файлы подготовки данных
+data_prep/mitdb/
+data_prep/raw_signal_upright.txt
